@@ -1,41 +1,37 @@
 import java.util.Arrays;
+import edu.princeton.cs.algs4.In;
+import edu.princeton.cs.algs4.StdOut;
+import edu.princeton.cs.algs4.Stopwatch;
 
 public class Buscador {
 
     public static int buscador(int chave, int[] a) {
-        return buscador(chave, a, 0, a.length - 1); //recursão: chave, lista, inicio da lista e final da lista
+        return buscador(chave, a, 0, a.length - 1);
     }
 
-    public static int buscador(int chave, int[] lista, int inicioLista, int finalLista) { 
-        if (inicioLista > finalLista) {
-            return -1; //encerra o programa
-        }
-
-        int med = inicioLista + (finalLista - inicioLista) / 2;  // pega ponto medio da lista
-
-        if (chave < lista[med]) {
-            return buscador(chave, lista, inicioLista, med - 1);
-        } else if (chave > lista[med]) {
-            return buscador(chave, lista, med + 1, finalLista);
-        } else {
-            return med; // Esse else é acionado quando as condiçoes chamam os medodos
-        }
+    public static int buscador(int chave, int[] a, int lo, int hi) {
+        if (lo > hi) return -1;
+        int med = lo + (hi - lo) / 2;
+        if (chave < a[med]) return buscador(chave, a, lo, med - 1);
+        else if (chave > a[med]) return buscador(chave, a, med + 1, hi);
+        else return med;
     }
 
     public static void main(String[] args) {
-        int[] lista = {45, 3, 567, 1, 5674, 6, 4, 0, 78, 56, 234, 11, 2, 7};
+        // 1. Chama o método estático da outra classe para criar o arquivo
+        Gerador.gerar("numeros.txt", 1000, 10000);
+
+        // 2. Abre e lê o arquivo recém-criado
+        In arquivo = new In("numeros.txt");
+        int[] lista = arquivo.readAllInts();
+
         Arrays.sort(lista);
 
-        System.out.println("Lista ordenada: " + Arrays.toString(lista));
-        System.out.println("Índice do 78:   " + buscador(78, lista));
+        Stopwatch relogio = new Stopwatch();
+        int indice = buscador(78, lista);
+        double tempo = relogio.elapsedTime();
 
-        // --- MEDIÇÃO REAL (100.000 buscas) ---
-        long inicio = System.nanoTime();
-        for (int i = 0; i < 100_000; i++) {
-            buscador(78, lista);
-        }
-        long tempo = System.nanoTime() - inicio;
-
-        System.out.println("Tempo Busca Binária Recursiva (100k): " + tempo + " ns");
+        StdOut.printf("Itens lidos: %d | Índice do 78: %d | Tempo: %.4f s\n",
+                      lista.length, indice, tempo);
     }
 }
